@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirection…</title>
+<script>
+// Adresse courte : …/commande-directe/oukla-91 → …/commande-directe/site/?r=oukla-91
+(function () {
+  var parts = location.pathname.replace(/\/+$/, '').split('/');
+  var slug = parts.pop();
+  if (/^[a-z0-9][a-z0-9-]{1,40}$/i.test(slug)) {
+    location.replace(parts.join('/') + '/site/?r=' + slug.toLowerCase() + location.hash);
+  }
+})();
+</script>
+<style>body{font:16px/1.5 system-ui,sans-serif;text-align:center;padding:80px 20px;color:#5a6270}</style>
+</head>
+<body>
+<p>Cette page n'existe pas.</p>
+<p><a href="/commande-directe/">Retour à l'accueil</a></p>
+</body>
+</html>

@@ -11,12 +11,20 @@
   const pad = n => String(n).padStart(2, '0');
 
   // Deux sources possibles : un fichier restaurants/<id>.json, ou la carte rangée dans l'adresse (#d=...)
+  // Trois sources : un fichier restaurants/<id>.json, la base Supabase (site/?r=<adresse>),
+  // ou la carte rangée dans le lien (#d=...)
   const packed = (location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/) || [])[1];
+  const slug = (new URLSearchParams(location.search).get('r') || '').toLowerCase();
+  const cfg = window.CD_CONFIG || {};
+  const fromDb = s => fetch(cfg.supabaseUrl + '/rest/v1/sites?select=data&active=eq.true&slug=eq.' + encodeURIComponent(s), {
+    headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey }
+  }).then(r => r.json()).then(rows => { if (!Array.isArray(rows) || !rows[0]) throw new Error('absent'); return { ...rows[0].data, id: s }; });
   const load = id
     ? fetch(new URL('restaurants/' + id + '.json', root)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    : slug && cfg.supabaseUrl ? fromDb(slug)
     : packed && window.CDCodec ? CDCodec.decode(packed) : Promise.reject(new Error('vide'));
   load.then(start).catch(() => {
-    app.innerHTML = '<div class="loading"><p>Ce lien ne contient pas de carte valide.</p><p><a class="btn acc" href="' + new URL('creer/', root) + '">Créer le site de mon restaurant</a></p></div>';
+    app.innerHTML = '<div class="loading"><p>' + (slug ? 'Ce restaurant n\'est pas en ligne pour le moment.' : 'Ce lien ne contient pas de carte valide.') + '</p><p><a class="btn acc" href="' + new URL('creer/', root) + '">Créer le site de mon restaurant</a></p></div>';
   });
   // Les liens internes (#carte…) font défiler la page sans toucher à l'adresse, qui contient la carte
   document.addEventListener('click', e => {

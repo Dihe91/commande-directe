@@ -55,6 +55,10 @@ textarea{resize:vertical;font-size:14px}
 #done[hidden],#preview[hidden]{display:none}
 .link{display:flex;gap:8px}
 .link input{font-size:13px}
+.slug{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:4px}
+.slug span{padding-left:12px;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.slug input{border:0;padding-left:2px}
+.site{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 #qr{background:#fff;padding:10px;border-radius:12px;width:max-content;margin-top:10px}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(max-width:520px){.f2{grid-template-columns:minmax(0,1fr)}}
@@ -68,6 +72,19 @@ textarea{resize:vertical;font-size:14px}
     <h1>Le site de votre restaurant, en 2 minutes</h1>
     <p class="mute">À partir de votre carte Deliveroo ou Uber Eats. Vos clients commandent à emporter, la commande arrive sur votre WhatsApp, ils paient au comptoir.</p>
 
+    <section class="step" id="acct" hidden>
+      <h2>Votre compte</h2>
+      <div id="out-acct">
+        <p class="mute">Entrez votre e-mail : vous recevrez un lien pour vous connecter, sans mot de passe.</p>
+        <div class="link"><input id="email" type="email" placeholder="vous@exemple.fr" autocomplete="email" aria-label="Votre e-mail"><button class="btn" id="sendlink">Recevoir le lien</button></div>
+        <p class="mute" id="amsg" style="margin-top:8px"></p>
+      </div>
+      <div id="in-acct" hidden>
+        <div class="row" style="margin-top:0;justify-content:space-between"><span>Connecté : <b id="who"></b></span><button class="btn o" id="logout" style="min-height:40px">Se déconnecter</button></div>
+        <div id="mine"></div>
+      </div>
+    </section>
+    <div id="steps">
     <section class="step">
       <h2><span class="n">1</span>Votre carte</h2>
       <label>Lien de votre restaurant sur Deliveroo ou Uber Eats<input id="url" type="url" placeholder="https://deliveroo.fr/fr/menu/…" inputmode="url"></label>
@@ -85,6 +102,11 @@ textarea{resize:vertical;font-size:14px}
       <div class="f2">
         <label>Nom du restaurant<input id="nom" autocomplete="organization"></label>
         <label>Ville<input id="ville" autocomplete="address-level2"></label>
+      </div>
+      <div id="slugbox" hidden>
+        <label for="slug">Adresse de votre site</label>
+        <div class="slug"><span id="base"></span><input id="slug" autocomplete="off" spellcheck="false"></div>
+        <p class="mute" id="slugmsg" style="margin:4px 0 0"></p>
       </div>
       <label>Numéro WhatsApp qui reçoit les commandes<input id="wa" type="tel" placeholder="06 12 34 56 78" autocomplete="tel"></label>
       <div class="f2">
@@ -111,6 +133,7 @@ textarea{resize:vertical;font-size:14px}
         <button class="btn o" id="load">Charger</button> <span class="mute" id="lmsg"></span>
       </details>
     </section>
+    </div>
   </div>
 
   <aside class="side">
@@ -118,6 +141,9 @@ textarea{resize:vertical;font-size:14px}
     <div id="preview" hidden><h2 style="text-align:center">Aperçu</h2><div class="phone"><iframe id="frame" title="Aperçu du site"></iframe></div></div>
   </aside>
 </main>
+<script src="../app/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../app/db.js"></script>
 <script src="../app/parse.js"></script>
 <script src="../app/codec.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -154,7 +180,7 @@ $('src').addEventListener('input', () => {
   check();
 });
 $('nom').addEventListener('input', () => { nameTouched = true; check(); });
-['wa', 'ville', 'adresse', 'horaires'].forEach(i => $(i).addEventListener('input', check));
+['wa', 'ville', 'adresse', 'horaires', 'slug'].forEach(i => $(i).addEventListener('input', check));
 
 // Numéro français 06… → 336… ; numéro international accepté tel quel
 function waNumber(v) {
@@ -169,6 +195,7 @@ function check() {
   if (!cats.length) miss.push('votre carte');
   if (!$('nom').value.trim()) miss.push('le nom du restaurant');
   if (!waNumber($('wa').value)) miss.push('un numéro WhatsApp valide');
+  if (window.CDdb && !slugOk($('slug').value.trim().toLowerCase())) miss.push('une adresse de site disponible');
   $('make').disabled = miss.length > 0;
   $('why').textContent = miss.length ? 'Il manque : ' + miss.join(', ') + '.' : '';
 }
@@ -190,27 +217,117 @@ function data() {
   };
 }
 
-$('make').addEventListener('click', async () => {
-  $('make').disabled = true; $('make').textContent = 'Création…';
-  try {
-    const packed = await CDCodec.encode(data());
-    const link = new URL('../site/#d=' + packed, location.href).href;
-    $('out').value = link; $('go').href = link;
-    $('frame').src = link; $('preview').hidden = false; $('listp').hidden = true;
-    $('done').hidden = false;
-    $('qrbox').innerHTML = '';
-    if (window.QRCode && link.length < 900) {
-      $('qrbox').innerHTML = '<p class="mute" style="margin:12px 0 0">QR code à imprimer pour votre comptoir et vos sacs :</p><div id="qr"></div>';
-      new QRCode($('qr'), { text: link, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.L });
-    } else {
-      $('qrbox').innerHTML = '<p class="mute" style="margin-top:12px">Votre carte est trop longue pour un QR code lisible : partagez le lien. Le QR code court arrive bientôt.</p>';
-    }
-    $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } catch (e) {
-    $('why').innerHTML = '<span class="err">Votre navigateur est trop ancien pour créer le site. Essayez avec Chrome, Safari ou Firefox à jour.</span>';
+// ---------- Mode avec comptes (Supabase) ou mode sans serveur (carte dans le lien) ----------
+const db = window.CDdb;
+const BASE = new URL('../', location.href).href;
+const RESERVED = ['app','creer','site','admin','outils','restaurants','test','supabase','oukla-91'];
+let user = null, editingId = null, slugTouched = false;
+let loadMine = async () => {};
+
+function showQR(link) {
+  $('qrbox').innerHTML = '';
+  if (window.QRCode && link.length < 900) {
+    $('qrbox').innerHTML = '<p class="mute" style="margin:12px 0 0">QR code à imprimer pour votre comptoir et vos sacs :</p><div id="qr"></div>';
+    new QRCode($('qr'), { text: link, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
+  } else if (link.length >= 900) {
+    $('qrbox').innerHTML = '<p class="mute" style="margin-top:12px">Votre carte est trop longue pour un QR code lisible : partagez le lien.</p>';
   }
-  $('make').textContent = 'Mettre à jour mon site'; check();
+}
+function showDone(link, preview) {
+  $('out').value = link; $('go').href = link;
+  $('frame').src = preview; $('preview').hidden = false; $('listp').hidden = true;
+  $('done').hidden = false; showQR(link);
+  $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+const slugOk = v => /^[a-z0-9][a-z0-9-]{1,40}$/.test(v) && !RESERVED.includes(v);
+
+$('make').addEventListener('click', async () => {
+  $('make').disabled = true; $('make').textContent = 'Enregistrement…';
+  try {
+    if (db) {
+      const slug = $('slug').value.trim().toLowerCase();
+      if (!slugOk(slug)) throw { msg: 'Adresse non valide : lettres minuscules, chiffres et tirets, 2 à 41 caractères.' };
+      const row = { slug, data: data() };
+      const res = editingId
+        ? await db.from('sites').update(row).eq('id', editingId).select('id').single()
+        : await db.from('sites').insert(row).select('id').single();
+      if (res.error) throw { msg: res.error.code === '23505' ? 'Cette adresse est déjà prise : choisissez-en une autre.' : 'Enregistrement impossible : ' + res.error.message };
+      editingId = res.data.id;
+      showDone(BASE + slug, BASE + 'site/?r=' + slug);
+      loadMine();
+    } else {
+      const packed = await CDCodec.encode(data());
+      const link = new URL('../site/#d=' + packed, location.href).href;
+      showDone(link, link);
+    }
+    $('why').textContent = '';
+  } catch (e) {
+    $('why').innerHTML = '<span class="err">' + esc(e.msg || 'Votre navigateur est trop ancien pour créer le site. Essayez avec Chrome, Safari ou Firefox à jour.') + '</span>';
+  }
+  $('make').textContent = editingId || !db ? 'Mettre à jour mon site' : 'Créer mon site'; check();
 });
+
+if (db) {
+  $('acct').hidden = false;
+  $('steps').hidden = true;
+  $('slugbox').hidden = false;
+  $('base').textContent = BASE.replace(/^https?:\/\//, '');
+  document.querySelector('details').hidden = true; // l'ancienne modification par lien ne sert plus
+  const autoSlug = () => { if (!slugTouched && !editingId) $('slug').value = CDParse.slugify($('nom').value || '').slice(0, 41); slugCheck(); };
+  const slugCheck = () => {
+    const v = $('slug').value.trim().toLowerCase();
+    $('slugmsg').innerHTML = !v ? '' : slugOk(v) ? 'Votre site : <b>' + esc(BASE + v) + '</b>' : RESERVED.includes(v) ? '<span class="err">Cette adresse n\'est pas disponible : ajoutez par exemple votre ville.</span>' : '<span class="err">Lettres minuscules, chiffres et tirets uniquement.</span>';
+  };
+  $('nom').addEventListener('input', autoSlug);
+  $('src').addEventListener('input', autoSlug);
+  $('slug').addEventListener('input', () => { slugTouched = true; slugCheck(); });
+
+  $('sendlink').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { $('amsg').innerHTML = '<span class="err">E-mail non valide.</span>'; return; }
+    $('sendlink').disabled = true;
+    const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } });
+    $('sendlink').disabled = false;
+    $('amsg').innerHTML = error ? '<span class="err">Envoi impossible : ' + esc(error.message) + '</span>' : '<span class="ok">C\'est envoyé ! Ouvrez l\'e-mail et cliquez sur le lien de connexion.</span>';
+  });
+  $('logout').addEventListener('click', () => db.auth.signOut());
+
+  loadMine = async function () {
+    const { data: rows } = await db.from('sites').select('id,slug,data,active').eq('owner', user.id).order('created_at');
+    $('mine').innerHTML = rows && rows.length
+      ? '<p class="mute" style="margin:12px 0 0">Vos sites :</p>' + rows.map(r => `<div class="site"><span><b>${esc(r.data.nom)}</b><br><span class="mute">${esc(BASE.replace(/^https?:\/\//, '') + r.slug)}${r.active ? '' : ' · désactivé'}</span></span><span class="row" style="margin:0"><a class="btn o" style="min-height:40px" href="${esc(BASE + r.slug)}" target="_blank" rel="noopener">Voir</a><button class="btn" style="min-height:40px" data-edit="${r.id}">Modifier</button></span></div>`).join('') + '<div class="row"><button class="btn o" data-new>Créer un autre site</button></div>'
+      : '<p class="mute" style="margin:10px 0 0">Vous n\'avez pas encore de site : remplissez les étapes ci-dessous.</p>';
+    $('mine')._rows = rows || [];
+  };
+  $('mine').addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit]');
+    if (ed) {
+      const r = $('mine')._rows.find(x => x.id === ed.dataset.edit); if (!r) return;
+      editingId = r.id; const R = r.data;
+      cats = R.categories || [];
+      $('nom').value = R.nom || ''; nameTouched = true; $('ville').value = R.ville || '';
+      $('wa').value = R.telephone || R.whatsapp || ''; $('adresse').value = R.adresse || ''; $('horaires').value = R.horaires || '';
+      $('slug').value = r.slug; slugTouched = true;
+      if (R.livraison) { $('url').value = R.livraison; $('url').dispatchEvent(new Event('input')); }
+      const ci = COLORS.findIndex(c => c[0] === (R.couleurs || {}).principale); color = ci < 0 ? 0 : ci;
+      [...$('sws').children].forEach((x, i) => x.setAttribute('aria-pressed', i === color));
+      $('src').value = cats.map(c => c.nom + '\n' + c.plats.map(p => `${p.nom} ${p.prix.toFixed(2).replace('.', ',')} €`).join('\n')).join('\n');
+      $('src').dispatchEvent(new Event('input'));
+      cats = R.categories || []; check();
+      $('make').textContent = 'Mettre à jour mon site';
+      $('steps').scrollIntoView({ behavior: 'smooth' });
+    }
+    if (e.target.closest('[data-new]')) location.reload();
+  });
+
+  const onUser = u => {
+    user = u;
+    $('out-acct').hidden = !!u; $('in-acct').hidden = !u; $('steps').hidden = !u;
+    if (u) { $('who').textContent = u.email; loadMine(); }
+  };
+  db.auth.getSession().then(({ data }) => onUser(data.session ? data.session.user : null));
+  db.auth.onAuthStateChange((_ev, session) => onUser(session ? session.user : null));
+}
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('out').value); $('cmsg').innerHTML = '<span class="ok">Lien copié.</span>'; }
   catch (e) { $('out').select(); $('cmsg').textContent = 'Lien sélectionné : faites Ctrl + C.'; }

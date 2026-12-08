@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1214);--ink:light-dark(#14181f,#eef2f4);--mute:light-dark(#5a6270,#a7b0bb);--soft:light-dark(#f2f6f4,#171c1f);--line:light-dark(#dde5e1,#2a3236);--g:#0f7b4f;--r:#c62f22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1{font:800 clamp(26px,3.5vw,36px)/1.1 Rubik,sans-serif;letter-spacing:-.02em;margin:0 0 .3em}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 22px}
+.kpi{background:var(--soft);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:800 32px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.g{background:var(--g);border-color:var(--g);color:#fff}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+input{min-height:44px;font:16px Inter,sans-serif;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,320px)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{white-space:nowrap}
+.off{color:var(--r);font-weight:600}.on{color:var(--g);font-weight:600}
+.mute{color:var(--mute)}
+@media(max-width:640px){thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tableau de bord</h1>
+  <div id="login" hidden>
+    <p class="mute">Connectez-vous avec votre e-mail d'administrateur.</p>
+    <input id="email" type="email" placeholder="vous@exemple.fr" aria-label="E-mail"> <button class="btn g" id="send">Recevoir le lien</button>
+    <p id="msg" class="mute"></p>
+  </div>
+  <div id="board" hidden>
+    <p class="mute">Connecté : <b id="who"></b> · <button class="btn" id="out">Se déconnecter</button></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="scroll"><table><thead><tr><th>Restaurant</th><th>Adresse du site</th><th>Contact</th><th>Carte</th><th>Créé le</th><th>État</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <p id="err" class="off"></p>
+</div>
+<script src="../app/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../app/db.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db = window.CDdb, BASE = new URL('../', location.href).href;
+const day = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+let rows = [];
+
+async function load() {
+  const { data, error } = await db.rpc('admin_sites');
+  if (error) { $('err').textContent = 'Lecture impossible : ' + error.message; return; }
+  rows = data || [];
+  if (!rows.length && !(await db.from('admins').select('user_id')).data?.length) {
+    $('err').textContent = 'Ce compte n\'est pas administrateur. Ajoutez-le avec la dernière ligne de supabase/schema.sql.'; return;
+  }
+  const week = Date.now() - 7 * 864e5;
+  const k = [['Sites', rows.length], ['Actifs', rows.filter(r => r.active).length], ['Créés cette semaine', rows.filter(r => new Date(r.created_at) > week).length], ['Plats en ligne', rows.reduce((t, r) => t + (r.data.categories || []).reduce((u, c) => u + c.plats.length, 0), 0)]];
+  $('kpis').innerHTML = k.map(([l, v]) => `<div class="kpi"><span class="mute">${l}</span><b>${v}</b></div>`).join('');
+  $('rows').innerHTML = rows.map(r => {
+    const d = r.data || {}, n = (d.categories || []).reduce((t, c) => t + c.plats.length, 0);
+    return `<tr><td><b>${esc(d.nom)}</b><br><span class="mute">${esc(d.ville)}</span></td>
+      <td><a href="${esc(BASE + r.slug)}" target="_blank" rel="noopener">${esc(r.slug)}</a></td>
+      <td>${esc(r.email)}<br><span class="mute">${esc(d.telephone || d.whatsapp)}</span></td>
+      <td class="n">${n} plats</td><td class="n">${day(r.created_at)}</td>
+      <td><span class="${r.active ? 'on' : 'off'}">${r.active ? 'En ligne' : 'Coupé'}</span><br><button class="btn" data-t="${r.id}">${r.active ? 'Couper' : 'Remettre en ligne'}</button></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="mute">Aucun site pour le moment.</td></tr>';
+}
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  const r = rows.find(x => x.id === b.dataset.t);
+  b.disabled = true;
+  const { error } = await db.from('sites').update({ active: !r.active }).eq('id', r.id);
+  if (error) $('err').textContent = error.message;
+  load();
+});
+
+if (!db) { $('err').textContent = 'Base de données non configurée : remplissez app/config.js.'; }
+else {
+  $('send').addEventListener('click', async () => {
+    const { error } = await db.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: location.href.split('#')[0] } });
+    $('msg').textContent = error ? 'Erreur : ' + error.message : 'Lien envoyé : ouvrez votre e-mail.';
+  });
+  $('out').addEventListener('click', () => db.auth.signOut());
+  const on = s => {
+    $('login').hidden = !!s; $('board').hidden = !s;
+    if (s) { $('who').textContent = s.user.email; load(); }
+  };
+  db.auth.getSession().then(({ data }) => on(data.session));
+  db.auth.onAuthStateChange((_e, s) => on(s));
+}
+}
+</script>
+</body>
+</html>
