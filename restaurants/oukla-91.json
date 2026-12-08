@@ -1,0 +1,110 @@
+{
+  "id": "oukla-91",
+  "nom": "OUKLA 91",
+  "ville": "Vigneux-sur-Seine",
+  "titre": "Couscous, grillades et sandwichs halal à Vigneux-sur-Seine",
+  "intro": "Viande fraîche grillée, couscous servis avec bouillon, légumes et pois chiches, tacos généreux. À emporter ou livré chez vous.",
+  "tags": ["Halal", "Couscous", "Grillades", "Tacos", "Sandwichs"],
+  "whatsapp": "",
+  "telephone": "",
+  "adresse": "",
+  "horaires": "",
+  "livraison": "https://deliveroo.fr/fr/menu/paris/vigneux-sur-seine/oukla-91",
+  "note": { "valeur": 4.7, "avis": 20, "source": "Deliveroo" },
+  "couleurs": { "principale": "#b8432b", "accent": "#f0a81c" },
+  "demo": true,
+  "photosIllustration": true,
+  "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182459_b87e89e9-5b78-4cc4-a9b4-27f879263ac6.png",
+  "categories": [
+    { "nom": "Couscous", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182459_b87e89e9-5b78-4cc4-a9b4-27f879263ac6.png", "plats": [
+      { "nom": "Couscous agneau", "prix": 23.5, "populaire": true },
+      { "nom": "Couscous poulet", "desc": "Cuisse de poulet fraîche, semoule, légumes, bouillon, pois chiches, raisins secs, harissa en option", "prix": 19.5, "populaire": true },
+      { "nom": "Couscous merguez", "prix": 19.5, "populaire": true },
+      { "nom": "Couscous boulettes", "desc": "Boulettes de viande hachée fraîche, semoule, légumes, bouillon, pois chiches", "prix": 19.5 },
+      { "nom": "Couscous royal", "prix": 26.9, "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182509_0f77418c-5c6a-4dcb-86d5-0872c6db836e.png" },
+      { "nom": "Couscous légumes", "prix": 15.9 }
+    ]},
+    { "nom": "Grillades", "note": "Viande fraîche servie avec 2 accompagnements au choix", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182506_b28c1260-a110-4a19-b9cf-f3f134a75fab.png", "plats": [
+      { "nom": "Côtelettes d'agneau", "prix": 22.9 },
+      { "nom": "Brochettes de poulet", "desc": "2 pièces", "prix": 18.5 },
+      { "nom": "Merguez", "desc": "3 pièces", "prix": 18.5 },
+      { "nom": "Kefta", "prix": 18.5 },
+      { "nom": "Cuisse de poulet grillée", "prix": 18.5 }
+    ]},
+    { "nom": "Menus tacos", "note": "Avec 1 boisson 33 cl", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182457_53136a9a-a5fa-4e16-8b66-f0c3bc660c37.png", "plats": [
+      { "nom": "Tacos M", "desc": "1 viande au choix", "prix": 12.9 },
+      { "nom": "Tacos L", "desc": "2 viandes au choix", "prix": 14.9 },
+      { "nom": "Tacos XL", "desc": "3 viandes au choix", "prix": 17, "populaire": true }
+    ]},
+    { "nom": "Menus sandwichs", "note": "Pain kebab ou tortilla, avec frites et boisson 33 cl", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182507_114ddfbe-0e46-4c88-af51-091d969f2c43.png", "plats": [
+      { "nom": "Menu sandwich kebab", "prix": 12.9, "populaire": true },
+      { "nom": "Menu sandwich cordon bleu", "prix": 14.5, "populaire": true },
+      { "nom": "Menu sandwich chicken chika curry", "prix": 14.5 },
+      { "nom": "Menu sandwich merguez", "prix": 14.5 },
+      { "nom": "Menu sandwich kefta", "prix": 14.5 }
+    ]},
+    { "nom": "Sandwichs", "note": "Pain kebab ou tortilla, avec frites, crudités et sauces au choix", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182507_114ddfbe-0e46-4c88-af51-091d969f2c43.png", "plats": [
+      { "nom": "Kebab", "prix": 11.5 },
+      { "nom": "Chicken chika curry", "prix": 12.9 },
+      { "nom": "Cordon bleu", "prix": 12.9 },
+      { "nom": "Merguez", "prix": 12.9 },
+      { "nom": "Kefta", "prix": 12.9 }
+    ]},
+    { "nom": "Menus assiettes", "note": "Avec frites, salade, riz et boisson 33 cl", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182506_1a1baa0c-e394-4cdb-9bb2-51fb4f6b58d3.png", "plats": [
+      { "nom": "Menu assiette kebab", "prix": 18.5 },
+      { "nom": "Menu assiette cordon bleu", "prix": 18.5 },
+      { "nom": "Menu assiette chicken chika curry", "prix": 18.5 },
+      { "nom": "Menu assiette kefta", "prix": 18.5 },
+      { "nom": "Menu assiette merguez", "prix": 18.5 },
+      { "nom": "Menu assiette nuggets", "prix": 18.5 },
+      { "nom": "Menu assiette mixte", "desc": "Chicken chika, merguez et kefta", "prix": 24.9 }
+    ]},
+    { "nom": "Assiettes", "note": "Avec frites, salade et riz", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182506_1a1baa0c-e394-4cdb-9bb2-51fb4f6b58d3.png", "plats": [
+      { "nom": "Assiette kebab", "desc": "Sauce au choix", "prix": 17 },
+      { "nom": "Cordon bleu", "prix": 17 },
+      { "nom": "Chicken chika curry", "prix": 17 },
+      { "nom": "Kefta", "prix": 17 },
+      { "nom": "Merguez", "prix": 17 },
+      { "nom": "Nuggets", "prix": 17 },
+      { "nom": "Mixte", "desc": "Chicken chika, merguez et kefta", "prix": 23.9 }
+    ]},
+    { "nom": "Burgers", "note": "Avec frites", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182503_c5c6b999-c03e-4e2e-be54-67e5ee31e4e4.png", "plats": [
+      { "nom": "Hamburger", "prix": 9 },
+      { "nom": "Cheeseburger", "prix": 9.5 },
+      { "nom": "Double cheeseburger", "prix": 10.9 },
+      { "nom": "Chicken burger", "prix": 11.9 },
+      { "nom": "Burger maison", "desc": "Steak frais 180 g", "prix": 15.5 }
+    ]},
+    { "nom": "Paninis", "note": "En menu avec boisson 33 cl : 14,00 €", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182458_deeb785a-7cc0-4242-87db-a922580d7010.png", "plats": [
+      { "nom": "Trois fromages", "desc": "Cheddar, chèvre et mozzarella", "prix": 9.9 },
+      { "nom": "Jambon fromage", "prix": 9.9 },
+      { "nom": "Thon fromage", "prix": 9.9 },
+      { "nom": "Viande hachée fromage", "prix": 9.9 },
+      { "nom": "Chicken chika fromage", "prix": 9.9 }
+    ]},
+    { "nom": "Salades", "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182504_7719f1b4-bc93-49d6-93c4-18ff86e1a565.png", "plats": [
+      { "nom": "Végétarienne", "desc": "Salade, tomates, oignons, maïs et œuf", "prix": 9 },
+      { "nom": "Fermière", "desc": "Salade, tomates, oignons, maïs, olives, œuf, poulet et dés d'emmental", "prix": 11.5 },
+      { "nom": "Niçoise", "desc": "Salade, tomates, oignons, maïs, olives, œuf, thon et dés d'emmental", "prix": 11.5 },
+      { "nom": "Chèvre", "desc": "Salade, tomates, oignons, maïs, olives, œuf, chèvre et croûtons", "prix": 11.5 },
+      { "nom": "Salade César", "desc": "Salade, maïs, oignons rouges, tomates cerises, poulet grillé, parmesan, croûtons, sauce César", "prix": 14.5 }
+    ]},
+    { "nom": "Plats cuisinés", "plats": [
+      { "nom": "Harira", "desc": "Soupe marocaine", "prix": 7.9, "photo": "https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261208_182509_bed68b93-3715-498a-8d49-05008c161c94.png" },
+      { "nom": "Pâtes carbonara", "desc": "Sauce crème fraîche, lardons, jaune d'œuf, fromage", "prix": 16 },
+      { "nom": "Pâtes bolognaise", "desc": "Viande hachée fraîche, sauce tomate cuisinée, pâtes, fromage", "prix": 16 }
+    ]},
+    { "nom": "Menu enfant", "plats": [
+      { "nom": "Menu enfant", "desc": "1 hamburger ou 4 nuggets ou hamburger junior maison, frites, Capri-Sun et surprise", "prix": 9.9 }
+    ]},
+    { "nom": "Desserts", "plats": [
+      { "nom": "Tiramisu", "prix": 4.9 },
+      { "nom": "Cheesecake Oreo", "prix": 4.9 },
+      { "nom": "Tarte au Daim", "prix": 4.9 }
+    ]},
+    { "nom": "Boissons", "plats": [
+      { "nom": "Canette 33 cl", "desc": "Coca-Cola, Fanta, 7Up, Schweppes, Orangina, Ice Tea, Hawaï, Oasis, Tropico, Perrier", "prix": 2.5 },
+      { "nom": "Cristaline 50 cl", "prix": 1.5 }
+    ]}
+  ]
+}

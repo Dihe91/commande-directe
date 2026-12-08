@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import de carte</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15181d,#eef1f5);--mute:light-dark(#5b6370,#a6aebb);--soft:light-dark(#f3f5f8,#1c2026);--line:light-dark(#dfe3ea,#2d333c);--a:#1f6feb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Rubik,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-bottom:10px}
+input,textarea{width:100%;font:15px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=color]{padding:4px;height:44px}
+textarea{font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--a);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.mute{color:var(--mute);font-size:14px}
+.cat{margin:14px 0 4px;font-weight:700}
+.cat small{font-weight:400;color:var(--mute)}
+.it{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.it span:last-child{white-space:nowrap;font-weight:600}
+.ok{color:#1a7f37;font-weight:600}.err{color:#cf222e;font-weight:600}
+ol{padding-left:20px}
+@media(max-width:860px){.grid,.f2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Importer la carte d'un restaurant</h1>
+  <p class="mute">Ouvrez la page du restaurant sur Deliveroo ou Uber Eats, sélectionnez toute la carte (Ctrl+A ou Cmd+A), copiez-la et collez-la ci-dessous. L'outil reconnaît les catégories, les plats, les descriptions et les prix. Relisez le résultat avant de l'utiliser.</p>
+  <div class="grid">
+    <div class="panel">
+      <h2>1. Le restaurant</h2>
+      <div class="f2">
+        <label>Nom<input id="nom" placeholder="OUKLA 91"></label>
+        <label>Ville<input id="ville" placeholder="Vigneux-sur-Seine"></label>
+        <label>WhatsApp du restaurant<input id="whatsapp" placeholder="33612345678" inputmode="tel"></label>
+        <label>Téléphone affiché<input id="telephone" placeholder="01 69 00 00 00"></label>
+        <label>Adresse<input id="adresse"></label>
+        <label>Horaires<input id="horaires" placeholder="Mar–dim 11h30–14h30, 18h30–22h30"></label>
+        <label>Couleur principale<input id="c1" type="color" value="#b8432b"></label>
+        <label>Couleur d'accent<input id="c2" type="color" value="#f0a81c"></label>
+      </div>
+      <label>Lien de livraison (facultatif)<input id="livraison" placeholder="https://deliveroo.fr/…"></label>
+      <h2>2. La carte copiée</h2>
+      <textarea id="src" rows="12" placeholder="Collez ici le texte de la carte…"></textarea>
+      <div class="row"><button class="btn" id="go">Analyser la carte</button><span id="status" class="mute"></span></div>
+    </div>
+    <div class="panel">
+      <h2>3. Résultat</h2>
+      <div id="preview" class="mute">Le résultat apparaîtra ici.</div>
+      <h2 style="margin-top:18px">Fichier du restaurant</h2>
+      <p class="mute">Vous pouvez corriger directement ce texte (nom d'un plat, prix, plat « populaire »…) : l'aperçu se met à jour.</p>
+      <textarea id="json" rows="14" spellcheck="false"></textarea>
+      <div class="row"><button class="btn" id="copy">Copier</button><button class="btn ghost" id="dl">Télécharger le fichier</button><span id="cstatus" class="mute"></span></div>
+      <p class="mute">Pour mettre en ligne : enregistrez ce fichier dans <code>restaurants/<b id="slug">id</b>.json</code>, puis créez le dossier <code><span id="slug2">id</span>/</code> avec une copie de <code>oukla-91/index.html</code> où vous remplacez <code>oukla-91</code> par cet identifiant.</p>
+    </div>
+  </div>
+</div>
+<script src="../app/parse.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => Number(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+let data = null;
+
+function build() {
+  const cats = CDParse.parseMenu($('src').value);
+  const nom = $('nom').value.trim() || 'Mon restaurant';
+  data = {
+    id: CDParse.slugify(nom), nom, ville: $('ville').value.trim(),
+    titre: nom + ($('ville').value.trim() ? ' à ' + $('ville').value.trim() : ''),
+    intro: '', tags: [],
+    whatsapp: $('whatsapp').value.replace(/\D/g, ''), telephone: $('telephone').value.trim(),
+    adresse: $('adresse').value.trim(), horaires: $('horaires').value.trim(),
+    livraison: $('livraison').value.trim(),
+    couleurs: { principale: $('c1').value, accent: $('c2').value },
+    demo: !$('whatsapp').value.trim(), photo: '', categories: cats
+  };
+  // Les 4 premiers plats de la première catégorie servent de « plus commandés » par défaut
+  if (cats[0]) cats[0].plats.slice(0, 4).forEach(p => p.populaire = true);
+  $('json').value = JSON.stringify(data, null, 2);
+  render();
+}
+function render() {
+  try { data = JSON.parse($('json').value); } catch (e) { $('cstatus').innerHTML = '<span class="err">Le fichier contient une erreur de syntaxe.</span>'; return; }
+  $('cstatus').textContent = '';
+  const cats = data.categories || [];
+  const n = cats.reduce((t, c) => t + c.plats.length, 0);
+  $('status').innerHTML = n ? `<span class="ok">${cats.length} catégories, ${n} plats trouvés.</span>` : '<span class="err">Aucun prix trouvé : vérifiez le texte collé.</span>';
+  $('slug').textContent = $('slug2').textContent = data.id || 'id';
+  $('preview').innerHTML = cats.map(c => `<div class="cat">${esc(c.nom)} ${c.note ? `<small>· ${esc(c.note)}</small>` : ''}</div>` +
+    c.plats.map(p => `<div class="it"><span>${esc(p.nom)}${p.desc ? ` <span class="mute">· ${esc(p.desc)}</span>` : ''}</span><span>${eur(p.prix)}</span></div>`).join('')).join('') || 'Rien à afficher.';
+}
+$('go').addEventListener('click', build);
+$('json').addEventListener('input', render);
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('json').value); $('cstatus').innerHTML = '<span class="ok">Copié.</span>'; }
+  catch (e) { $('json').select(); $('cstatus').textContent = 'Sélectionné : faites Ctrl+C.'; }
+});
+$('dl').addEventListener('click', () => {
+  if (!data) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('json').value], { type: 'application/json' }));
+  a.download = (data.id || 'restaurant') + '.json';
+  a.click();
+});
+}
+</script>
+</body>
+</html>
