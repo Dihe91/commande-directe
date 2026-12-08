@@ -22,5 +22,11 @@ assert.strictEqual(plat('Softs', 'Coca-Cola 33 cL').prix, 2.5);
 assert.strictEqual(by['Couscous'].plats.length, 6);
 assert.strictEqual(slugify('OUKLA 91 – Vigneux'), 'oukla-91-vigneux');
 
+// Carte tapée à la main, un plat par ligne
+const hand = parseMenu('Pizzas\nMargherita 9,50 €\nReine ... 11 €\nDesserts\nTiramisu – 4,90 €');
+assert.deepStrictEqual(hand.map(c => [c.nom, c.plats.length]), [['Pizzas', 2], ['Desserts', 1]]);
+assert.deepStrictEqual(hand[0].plats[1], { nom: 'Reine', prix: 11 });
+assert.strictEqual(require('../app/parse.js').guessName(fs.readFileSync(path.join(__dirname, 'oukla-deliveroo.txt'), 'utf8')), 'OUKLA 91');
+
 const total = cats.reduce((t, c) => t + c.plats.length, 0);
 console.log(`OK : ${cats.length} catégories, ${total} plats`);

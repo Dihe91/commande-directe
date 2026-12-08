@@ -28,6 +28,15 @@
     };
 
     for (const l of lines) {
+      // Carte tapée à la main : "Couscous agneau 23,50 €" sur une seule ligne
+      const inline = !isPrice(l) && l.match(/^(.+?)[\s.…:–-]+(\d{1,3}(?:[.,]\d{1,2})?)\s*€$/);
+      if (inline) {
+        if (buf.length) newCat(buf[0], buf[1]);
+        buf = [];
+        if (!cur) newCat('Carte');
+        if (!skipping) cur.plats.push({ nom: inline[1].trim(), prix: parseFloat(inline[2].replace(',', '.')) });
+        continue;
+      }
       if (!isPrice(l)) { buf.push(l); continue; }
       const prix = toPrice(l);
       let nom, desc = '';
@@ -65,7 +74,13 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'restaurant';
   }
 
-  const api = { parseMenu, slugify };
+  // Devine le nom du restaurant dans le texte copié ("À propos de OUKLA 91")
+  function guessName(text) {
+    const m = String(text).match(/^\s*(?:À|A) propos de (.+)$/mi);
+    return m ? m[1].trim() : '';
+  }
+
+  const api = { parseMenu, slugify, guessName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.CDParse = api;
 })(this);

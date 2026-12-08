@@ -5,6 +5,10 @@ Le client compose sa commande sur le site du restaurant, la commande arrive sur 
 
 Tout est statique : le site tourne gratuitement sur GitHub Pages, sans serveur ni base de données.
 
+## Créer un site (libre-service)
+
+N'importe quel restaurateur ouvre `creer/`, colle le lien de sa page Deliveroo ou Uber Eats, copie-colle sa carte, indique son numéro WhatsApp et obtient son site. La carte est compressée dans l'adresse du site (`site/#d=...`) : aucun serveur ni base de données. Pour modifier son site, il recolle son lien dans `creer/`.
+
 ## Organisation
 
 | Chemin | Rôle |
@@ -13,6 +17,9 @@ Tout est statique : le site tourne gratuitement sur GitHub Pages, sans serveur n
 | `restaurants/<id>.json` | La fiche d'un restaurant : infos, couleurs, WhatsApp, carte complète |
 | `<id>/index.html` | La page publique du restaurant (une copie de `oukla-91/index.html` avec son identifiant) |
 | `app/menu.js`, `app/menu.css` | Le gabarit partagé par tous les restaurants : carte, recherche, panier, envoi WhatsApp |
+| `creer/index.html` | Création d'un site en libre-service |
+| `site/index.html` | Affiche un site à partir de la carte contenue dans son lien |
+| `app/codec.js` | Compresse la fiche du restaurant dans le lien et la relit |
 | `app/parse.js` | Transforme le texte d'une carte copiée (Deliveroo, Uber Eats) en catégories et plats |
 | `outils/import.html` | L'outil pour créer la fiche d'un nouveau restaurant en quelques minutes |
 | `test/` | Tests du lecteur de carte : `node test/parse.test.js` |

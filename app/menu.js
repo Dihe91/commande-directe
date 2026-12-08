@@ -10,10 +10,21 @@
   const eur = n => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const pad = n => String(n).padStart(2, '0');
 
-  fetch(new URL('restaurants/' + id + '.json', root))
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(start)
-    .catch(() => { app.innerHTML = '<p class="loading">Carte introuvable pour « ' + esc(id) + ' ».</p>'; });
+  // Deux sources possibles : un fichier restaurants/<id>.json, ou la carte rangée dans l'adresse (#d=...)
+  const packed = (location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/) || [])[1];
+  const load = id
+    ? fetch(new URL('restaurants/' + id + '.json', root)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    : packed && window.CDCodec ? CDCodec.decode(packed) : Promise.reject(new Error('vide'));
+  load.then(start).catch(() => {
+    app.innerHTML = '<div class="loading"><p>Ce lien ne contient pas de carte valide.</p><p><a class="btn acc" href="' + new URL('creer/', root) + '">Créer le site de mon restaurant</a></p></div>';
+  });
+  // Les liens internes (#carte…) font défiler la page sans toucher à l'adresse, qui contient la carte
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const el = document.getElementById(a.getAttribute('href').slice(1));
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+  });
 
   function start(R) {
     document.title = R.nom + ' · ' + R.ville;
@@ -25,8 +36,8 @@
     R.categories.forEach((c, ci) => c.plats.forEach((p, pi) => items.push({ ...p, id: ci + '-' + pi, cat: c.nom, img: p.photo || c.photo || '' })));
     const byId = Object.fromEntries(items.map(x => [x.id, x]));
     const st = { cat: 'Tout', q: '', cart: {} };
-    try { st.cart = JSON.parse(localStorage.getItem('cd-cart-' + id)) || {}; } catch (e) { st.cart = {}; }
-    const save = () => { try { localStorage.setItem('cd-cart-' + id, JSON.stringify(st.cart)); } catch (e) {} };
+    try { st.cart = JSON.parse(localStorage.getItem('cd-cart-' + (R.id || id))) || {}; } catch (e) { st.cart = {}; }
+    const save = () => { try { localStorage.setItem('cd-cart-' + (R.id || id), JSON.stringify(st.cart)); } catch (e) {} };
 
     const pop = items.filter(x => x.populaire).slice(0, 4);
     const ill = R.photosIllustration ? '<p class="small">Photos d\'illustration, non contractuelles.</p>' : '';
